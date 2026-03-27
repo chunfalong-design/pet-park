@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班級電子寵物大合照 - 音效強化版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+        
+        body {
+            font-family: 'ZCOOL KuaiLe', cursive, system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .egg-gradient-1 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .egg-gradient-2 { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); }
+        .egg-gradient-3 { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+        .egg-gradient-4 { background: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%); }
+        .egg-gradient-5 { background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); }
+        .egg-gradient-6 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .egg-gradient-7 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .egg-gradient-8 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+
+        .egg-card {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .egg-card:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .egg-shake {
+            animation: shake 2.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30% { transform: rotate(-3deg); }
+            20%, 40% { transform: rotate(3deg); }
+        }
+
+        .egg-shake-hard {
+            animation: shakeHard 0.4s infinite;
+        }
+
+        @keyframes shakeHard {
+            0%, 100% { transform: rotate(0deg) scale(1.05); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .pet-peek-world {
+            animation: peekAndLook 2s ease-in-out forwards;
+        }
+
+        @keyframes peekAndLook {
+            0% { transform: translateY(40px) scale(0.3); opacity: 0; }
+            30% { transform: translateY(-10px) scale(1.1); opacity: 1; }
+            50% { transform: translateY(-10px) rotate(-15deg) scale(1.1); }
+            70% { transform: translateY(-10px) rotate(15deg) scale(1.1); }
+            100% { transform: translateY(-5px) rotate(0deg) scale(1.2); opacity: 1; }
+        }
+
+        .crack-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: rgba(0,0,0,0.1);
+            top: 50%;
+            left: 0;
+            transform: rotate(-10deg);
+            pointer-events: none;
+        }
+
+        .floating-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 1s forwards;
+            font-size: 1.5rem;
+            z-index: 50;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) opacity: 1; }
+            100% { transform: translateY(-100px) opacity: 0; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <nav class="bg-white border-b sticky top-0 z-40 px-6 py-4 flex justify-between items-center shadow-sm">
+        <h1 class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+            <span>🥚</span> 班級寵物樂園
+        </h1>
+        <div class="flex gap-2">
+            <button onclick="toggleAdmin()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl font-medium transition-colors">
+                ⚙️ 老師管理模式
+            </button>
+        </div>
+    </nav>
+
+    <main class="p-6">
+        <div class="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-blue-500 p-4 rounded-2xl text-white shadow-md text-center md:text-left">
+                <p class="opacity-80">班級學生總數</p>
+                <h2 id="totalStudents" class="text-3xl font-bold">0</h2>
+            </div>
+            <div class="bg-yellow-400 p-4 rounded-2xl text-white shadow-md text-center md:text-left">
+                <p class="opacity-80">已孵化寵物總數</p>
+                <h2 id="totalPets" class="text-3xl font-bold">0</h2>
+            </div>
+            <div class="bg-green-500 p-4 rounded-2xl text-white shadow-md text-center md:text-left">
+                <p class="opacity-80">今日準時率</p>
+                <h2 class="text-3xl font-bold">💯</h2>
+            </div>
+        </div>
+
+        <div id="studentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- 學生內容由 JS 生成 -->
+        </div>
+    </main>
+
+    <!-- 管理面板 -->
+    <div id="adminPanel" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate__animated animate__fadeInUp">
+            <div class="p-6 bg-slate-800 text-white flex justify-between items-center">
+                <h2 class="text-xl font-bold">👩‍🏫 學生名單管理</h2>
+                <button onclick="toggleAdmin()" class="text-2xl">&times;</button>
+            </div>
+            <div class="p-6">
+                <div class="flex gap-2 mb-6">
+                    <input id="newSeat" type="number" placeholder="座號" class="w-20 border p-3 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input id="newName" type="text" placeholder="學生小名" class="flex-1 border p-3 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <button onclick="addStudent()" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700">新增</button>
+                </div>
+                <div class="max-h-60 overflow-y-auto border rounded-xl p-2" id="adminStudentList"></div>
+            </div>
+            <div class="p-4 bg-gray-50 text-right">
+                <button onclick="toggleAdmin()" class="bg-gray-400 text-white px-6 py-2 rounded-xl">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知 -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-2xl hidden z-50 animate__animated animate__fadeInUp">
+        通知訊息
+    </div>
+
+    <script>
+        // 音效引擎：使用 Web Audio API 生成聲音
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            // 點擊/交功課音效 (木琴風格)
+            playClick() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, this.ctx.currentTime); // A5
+                osc.frequency.exponentialRampToValueAtTime(440, this.ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.1);
+            },
+            // 準備破蛋的震動聲
+            playShake() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(100, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(200, this.ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.2);
+            },
+            // 孵化成功音效 (上升音階)
+            playHatch() {
+                this.init();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.1);
+                    gain.gain.setValueAtTime(0.1, this.ctx.currentTime + i * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + i * 0.1 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + i * 0.1);
+                    osc.stop(this.ctx.currentTime + i * 0.1 + 0.3);
+                });
+            }
+        };
+
+        const PET_LIBRARY = ['🐱', '🐶', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🦖', '🦄', '🐝', '🦉', '🦋', '🐧', '🐙', '🐥'];
+        
+        let students = JSON.parse(localStorage.getItem('classPetsData')) || [
+            { id: 1, name: '小明', seat: '01', progress: 3, pets: [], colorIdx: 1, isHatching: false },
+            { id: 2, name: '小華', seat: '02', progress: 9, pets: ['🐱'], colorIdx: 2, isHatching: false },
+            { id: 3, name: '小美', seat: '03', progress: 0, pets: [], colorIdx: 3, isHatching: false }
+        ];
+
+        function save() {
+            localStorage.setItem('classPetsData', JSON.stringify(students));
+            renderGrid();
+        }
+
+        function toggleAdmin() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) renderAdminList();
+        }
+
+        function addStudent() {
+            const name = document.getElementById('newName').value.trim();
+            const seat = document.getElementById('newSeat').value.trim();
+            if (!name || !seat) return showToast('請輸入座號與小名！');
+
+            students.push({
+                id: Date.now(),
+                name: name,
+                seat: seat.padStart(2, '0'),
+                progress: 0,
+                pets: [],
+                colorIdx: Math.floor(Math.random() * 8) + 1,
+                isHatching: false
+            });
+
+            document.getElementById('newName').value = '';
+            document.getElementById('newSeat').value = '';
+            save();
+            renderAdminList();
+            showToast(`已新增學生：${name}`);
+        }
+
+        function removeStudent(id) {
+            students = students.filter(s => s.id !== id);
+            save();
+            renderAdminList();
+        }
+
+        function addProgress(id, event) {
+            const student = students.find(s => s.id === id);
+            
+            if (student.isHatching) return;
+
+            if (student.progress < 10) {
+                student.progress++;
+                AudioEngine.playClick(); // 播放點擊音效
+                spawnHeart(event);
+                if (student.progress === 10) {
+                    showToast(`${student.name} 的蛋裂開了！快點擊孵化！`);
+                }
+                save();
+            } else {
+                // 觸發破蛋動畫流程
+                student.isHatching = true;
+                student.tempPet = PET_LIBRARY[Math.floor(Math.random() * PET_LIBRARY.length)];
+                
+                AudioEngine.playHatch(); // 播放孵化成功音效
+                renderGrid();
+                
+                showToast(`噓... ${student.name} 的寵物正探頭出來看世界囉！`);
+
+                setTimeout(() => {
+                    student.pets.push(student.tempPet);
+                    student.progress = 0;
+                    student.isHatching = false;
+                    student.colorIdx = Math.floor(Math.random() * 8) + 1;
+                    delete student.tempPet;
+                    save();
+                }, 2500);
+            }
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('studentGrid');
+            grid.innerHTML = '';
+            
+            const sortedStudents = [...students].sort((a, b) => a.seat.localeCompare(b.seat));
+            let totalP = 0;
+
+            sortedStudents.forEach(s => {
+                totalP += s.pets.length;
+                const card = document.createElement('div');
+                const isReady = s.progress >= 10;
+                
+                card.className = `egg-card bg-white rounded-3xl p-6 shadow-md border-b-4 border-gray-200 flex flex-col items-center relative overflow-hidden`;
+                
+                let eggInnerContent = '';
+                if (s.isHatching) {
+                    eggInnerContent = `
+                        <div class="relative w-full h-full flex items-center justify-center">
+                            <div class="absolute inset-0 flex flex-col opacity-40">
+                                <div class="h-1/2 w-full border-b-2 border-dashed border-black/20"></div>
+                            </div>
+                            <span class="text-7xl z-20 pet-peek-world">${s.tempPet}</span>
+                            <span class="text-6xl absolute z-10 bottom-2">🥚</span>
+                            <div class="absolute inset-0 animate-ping bg-white/20 rounded-full"></div>
+                        </div>
+                    `;
+                } else {
+                    eggInnerContent = `
+                        <div class="relative flex items-center justify-center">
+                            ${isReady ? '<div class="crack-line"></div><div class="crack-line" style="transform:rotate(20deg)"></div>' : ''}
+                            <span class="text-6xl">${isReady ? '⚡' : '🥚'}</span>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="absolute top-3 left-3 bg-gray-100 text-gray-500 text-xs font-bold px-2 py-1 rounded-lg">#${s.seat}</div>
+                    
+                    <div class="mb-4 w-32 h-32 flex items-center justify-center rounded-full egg-gradient-${s.colorIdx} shadow-inner ${s.isHatching ? 'animate-pulse' : (isReady ? 'egg-shake-hard' : 'egg-shake')} cursor-pointer overflow-hidden" onclick="addProgress(${s.id}, event)">
+                        ${eggInnerContent}
+                    </div>
+
+                    <h3 class="text-xl font-bold text-gray-800 mb-1">${s.name}</h3>
+                    
+                    <div class="w-full bg-gray-100 h-3 rounded-full mb-2 overflow-hidden">
+                        <div class="bg-blue-500 h-full transition-all duration-500" style="width: ${s.progress * 10}%"></div>
+                    </div>
+                    
+                    <p class="text-xs text-gray-400 mb-4">${s.isHatching ? '🐣 正在看看新世界...' : `孵化進度: ${s.progress}/10`}</p>
+                    
+                    <div class="flex flex-wrap justify-center gap-1 mt-auto border-t pt-3 w-full min-h-[48px]">
+                        ${s.pets.length > 0 ? s.pets.map(p => `<span class="text-2xl animate__animated animate__jackInTheBox">${p}</span>`).join('') : '<span class="text-xs text-gray-300 italic">尚未收集寵物</span>'}
+                    </div>
+
+                    <button onclick="addProgress(${s.id}, event)" 
+                        ${s.isHatching ? 'disabled' : ''}
+                        class="mt-4 w-full py-2 ${s.isHatching ? 'bg-gray-300' : (isReady ? 'bg-yellow-400 animate-pulse' : 'bg-green-500')} text-white rounded-xl font-bold shadow-sm active:scale-95 transition-transform">
+                        ${s.isHatching ? '🐣 努力破蛋中...' : (isReady ? '💥 點擊孵化！' : '📔 交功課')}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('totalStudents').innerText = students.length;
+            document.getElementById('totalPets').innerText = totalP;
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('adminStudentList');
+            list.innerHTML = '';
+            [...students].sort((a, b) => a.seat.localeCompare(b.seat)).forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center p-3 border-b hover:bg-gray-50';
+                div.innerHTML = `
+                    <span class="font-medium text-gray-700"><span class="text-blue-500 mr-2">${s.seat}</span> ${s.name}</span>
+                    <button onclick="removeStudent(${s.id})" class="text-red-400 hover:text-red-600 text-sm">刪除</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function spawnHeart(e) {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerHTML = ['⭐', '❤️', '✨', '🍀'][Math.floor(Math.random() * 4)];
+            heart.style.left = `${e.clientX}px`;
+            heart.style.top = `${e.clientY}px`;
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
+        }
+
+        // 初始化畫格
+        window.onload = renderGrid;
+    </script>
+</body>
+</html>
